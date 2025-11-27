@@ -164,11 +164,16 @@ const Preguntas = ({ evaluacion }) => {
       let url;
       if (evaluacion) {
         // Si hay evaluación, cargar preguntas de esa evaluación
-        url = `http://localhost:3000/preguntas/evaluacion/${evaluacion.id_evaluacion}`;
+        //url = `http://localhost:3000/preguntas/evaluacion/${evaluacion.id_evaluacion}`;
+        url = `http://localhost:3000/preguntas/tutoria/${id}`;
       } else {
         // Si no hay evaluación, cargar preguntas generales de la tutoría
         url = `http://localhost:3000/preguntas/tutoria/${id}`;
       }
+
+      console.log('🔍 URL de preguntas:', url); // ✅ Agrega esto
+      console.log('🔍 Evaluación:', evaluacion); // ✅ Agrega esto
+      console.log('🔍 Token presente:', !!token); // ✅ Agrega esto
 
       const response = await fetch(url, {
         headers: { 'Authorization': `Bearer ${token}` }

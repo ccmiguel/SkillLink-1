@@ -20,6 +20,12 @@ import Tutoria from "./pages/Tutorias/Tutoria.jsx";
 import TutoriaDetalles from "./pages/Tutorias/TutoriaDetalles.jsx";
 import TutoresTutoria from './pages/Tutorias/TutoresTutoria.jsx';
 import HistorialPagos from "./pages/pagos/HistorialPagos.jsx";
+import ReporteFinanciero from "./pages/pagos/ReporteFinanciero.jsx";
+
+import Evaluaciones from "./pages/Tutorias/Evaluaciones.jsx";
+import Calificaciones from "./pages/Tutorias/Calificaciones.jsx"; // ✅ Agregar import
+import ReporteCalificaciones from "./pages/Tutorias/ReporteCalificaciones.jsx"; // ✅ Agregar import
+
 // Componente para proteger rutas
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -199,7 +205,6 @@ const App = () => {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             
             {/* Rutas protegidas con layout */}
-            // En el componente App.js - dentro de las rutas protegidas
             <Route path="/dashboard" element={
               <ProtectedRoute>
                 <AppLayout />
@@ -211,16 +216,20 @@ const App = () => {
               {/* Rutas de Institución */}
               <Route path="instituciones" element={<Instituciones />} />
               
-              {/* Rutas de Tutores */}
+              {/* Rutas de Tutorías */}
               <Route path="tutorias" element={<Tutoria />} />
               <Route path="tutorias/:id" element={<TutoriaDetalles />} />
+              
+              {/* 🔥 NUEVAS RUTAS PARA CALIFICACIONES */}
+              <Route path="tutorias/:id/evaluaciones" element={<Evaluaciones />} />
+              <Route path="tutorias/:id/calificaciones" element={<Calificaciones />} />
+              <Route path="tutorias/:id/reporte-calificaciones" element={<ReporteCalificaciones />} />
+              
+              {/* Otras rutas */}
               <Route path="tutores" element={<TutoresTutoria />} />
-              
-              {/* Rutas de Estudiantes */}
               <Route path="users" element={<Usuarios />} />
-              
-              {/* 🔥 NUEVO: Ruta de Historial de Pagos CORREGIDA */}
               <Route path="pagos/historial" element={<HistorialPagos />} />
+              <Route path="pagos/reportes" element={<ReporteFinanciero/>} />
               
               {/* Puedes agregar más rutas según sea necesario */}
             </Route>

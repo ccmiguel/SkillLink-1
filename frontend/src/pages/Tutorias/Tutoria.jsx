@@ -1387,6 +1387,39 @@ const actualizarTutoria = async (formData) => {
                           <span className="relative z-10">Inscribirse</span>
                         </button>
                       )}
+
+                      {/* 🔥 NUEVO: AGREGAR ESTOS BOTONES DE CALIFICACIONES */}
+  
+                      {/* Botón para Gestionar Calificaciones - Solo para tutores de esta tutoría o admin/gerente */}
+                      {(esMiTutoria || puedeGestionar) && (
+                        <button 
+                          onClick={() => navigate(`/dashboard/tutorias/${tutoria.id_tutoria}/calificaciones`)}
+                          className="group relative text-sm text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 font-semibold transition-all duration-200 px-3 py-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/30 hover:scale-105"
+                        >
+                          <span className="relative z-10 flex items-center space-x-1">
+                            <span>📊</span>
+                            <span>Calificaciones</span>
+                          </span>
+                        </button>
+                      )}
+                      
+                      {/* Botón para Gestionar Evaluaciones - Solo para tutores de esta tutoría o admin/gerente */}
+                      {(esMiTutoria || puedeGestionar) && (
+                        <button 
+                          onClick={() => navigate(`/dashboard/tutorias/${tutoria.id_tutoria}/evaluaciones`)}
+                          className="group relative text-sm text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 font-semibold transition-all duration-200 px-3 py-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/30 hover:scale-105"
+                        >
+                          <span className="relative z-10 flex items-center space-x-1">
+                            <span>📝</span>
+                            <span>Evaluaciones</span>
+                          </span>
+                        </button>
+                      )}
+
+
+
+
+
                     </div>
                   </div>
                 </div>

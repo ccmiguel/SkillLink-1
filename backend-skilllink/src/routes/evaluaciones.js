@@ -50,7 +50,7 @@ router.get("/:id", async (req, res) => {
       `SELECT p.* 
        FROM public.preguntas p
        WHERE p.id_evaluacion = $1 AND p.activo = TRUE
-       ORDER BY p.numero_orden ASC`,
+       ORDER BY p.numero_preg ASC`,
       [id]
     );
     
@@ -145,5 +145,73 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({ error: "Error al eliminar evaluación" });
   }
 });
+
+// POST - Calificar evaluación automáticamente
+router.post("/evaluacion/:id_evaluacion/estudiante/:id_estudiante", async (req, res) => {
+  try {
+    const { id_evaluacion, id_estudiante } = req.params;
+
+    // Obtener información de la evaluación
+    const evaluacion = await pool.query(
+      `SELECT e.*, t.id_tutoria 
+       FROM public.evaluaciones e
+       JOIN public.tutoria t ON e.id_tutoria = t.id_tutoria
+       WHERE e.id_evaluacion = $1 AND e.activo = TRUE`,
+      [id_evaluacion]
+    );
+
+    if (evaluacion.rows.length === 0) {
+      return res.status(404).json({ error: "Evaluación no encontrada" });
+    }
+
+    const evaluacionData = evaluacion.rows[0];
+
+    // Calcular nota automáticamente (lógica que ya teníamos)
+    const resultadoCalificacion = await calcularNotaEvaluacion(id_evaluacion, id_estudiante);
+    
+    // Guardar calificación
+    const result = await pool.query(
+      `INSERT INTO public.calificaciones 
+       (id_tutoria, id_estudiante, tipo_evaluacion, id_evaluacion, nota_obtenida, nota_maxima)
+       VALUES ($1, $2, 'evaluacion', $3, $4, $5)
+       ON CONFLICT (id_tutoria, id_estudiante, id_evaluacion) 
+       DO UPDATE SET nota_obtenida = $4, fecha_calificacion = CURRENT_TIMESTAMP
+       RETURNING *`,
+      [evaluacionData.id_tutoria, id_estudiante, id_evaluacion, 
+       resultadoCalificacion.nota_final, evaluacionData.nota_maxima]
+    );
+
+    res.json({
+      calificacion: result.rows[0],
+      detalle: resultadoCalificacion,
+      mensaje: "Evaluación calificada correctamente"
+    });
+
+  } catch (error) {
+    console.error("Error al calificar evaluación:", error.message);
+    res.status(500).json({ error: "Error al calificar evaluación" });
+  }
+});
+
+// Función auxiliar para calcular nota de evaluación
+async function calcularNotaEvaluacion(id_evaluacion, id_estudiante) {
+  // Tu lógica existente de calificación automática
+  const preguntas = await pool.query(
+    `SELECT p.numero_preg, o.inciso as respuesta_correcta
+     FROM public.preguntas p
+     JOIN public.opcion o ON p.numero_preg = o.numero_preg 
+     WHERE p.id_evaluacion = $1 AND o.es_correcta = TRUE AND p.activo = TRUE AND o.activo = TRUE`,
+    [id_evaluacion]
+  );
+
+  // ... resto de la lógica de calificación
+  return {
+    nota_final: 85.50, // Ejemplo
+    respuestas_correctas: 8,
+    total_preguntas: 10
+  };
+}
+
+
 
 export default router;

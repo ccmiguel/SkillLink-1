@@ -610,4 +610,68 @@ router.get("/recursos/tutores", async (req, res) => {
   }
 });
 
+// GET - Calcular nota final del estudiante en la tutoría
+router.get("/tutoria/:id_tutoria/estudiante/:id_estudiante/final", async (req, res) => {
+  try {
+    const { id_tutoria, id_estudiante } = req.params;
+
+    // Obtener configuración de ponderaciones
+    const config = await pool.query(
+      "SELECT * FROM public.configuracion_calificaciones WHERE id_tutoria = $1 AND activo = TRUE",
+      [id_tutoria]
+    );
+
+    const configData = config.rows[0] || {
+      peso_evaluaciones: 60.00,
+      peso_actividades: 40.00,
+      nota_minima_aprobatoria: 70.00
+    };
+
+    // Obtener promedio de evaluaciones
+    const promedioEvaluaciones = await pool.query(
+      `SELECT COALESCE(AVG(porcentaje_obtenido), 0) as promedio
+       FROM public.calificaciones 
+       WHERE id_tutoria = $1 AND id_estudiante = $2 
+       AND tipo_evaluacion = 'evaluacion' AND activo = TRUE`,
+      [id_tutoria, id_estudiante]
+    );
+
+    // Obtener promedio de actividades
+    const promedioActividades = await pool.query(
+      `SELECT COALESCE(AVG(porcentaje_obtenido), 0) as promedio
+       FROM public.calificaciones 
+       WHERE id_tutoria = $1 AND id_estudiante = $2 
+       AND tipo_evaluacion = 'actividad' AND activo = TRUE`,
+      [id_tutoria, id_estudiante]
+    );
+
+    const promEval = parseFloat(promedioEvaluaciones.rows[0].promedio) || 0;
+    const promAct = parseFloat(promedioActividades.rows[0].promedio) || 0;
+
+    // Calcular nota final ponderada
+    const notaFinal = (
+      (promEval * configData.peso_evaluaciones / 100) + 
+      (promAct * configData.peso_actividades / 100)
+    );
+
+    const estado = notaFinal >= configData.nota_minima_aprobatoria ? 'Aprobado' : 'Reprobado';
+
+    res.json({
+      nota_final: notaFinal.toFixed(2),
+      estado: estado,
+      detalle: {
+        promedio_evaluaciones: promEval.toFixed(2),
+        promedio_actividades: promAct.toFixed(2),
+        peso_evaluaciones: configData.peso_evaluaciones,
+        peso_actividades: configData.peso_actividades,
+        nota_minima_aprobatoria: configData.nota_minima_aprobatoria
+      }
+    });
+
+  } catch (error) {
+    console.error("Error al calcular nota final:", error.message);
+    res.status(500).json({ error: "Error al calcular nota final" });
+  }
+});
+
 export default router;

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Preguntas from './Preguntas';
+import { calificacionApi } from '../../services/calificacionApi';
 
 // 🔥 MOVER el modal fuera del componente principal
 const EvaluacionModal = ({
@@ -567,6 +568,40 @@ const Evaluaciones = () => {
       />
     </div>
   );
+};
+
+// Función para calificación automática
+const handleCalificacionAutomatica = async (evaluacionId, estudianteId, respuestas) => {
+  try {
+    const response = await calificacionApi.calificacionAutomatica({
+      id_evaluacion: evaluacionId,
+      id_estudiante: estudianteId,
+      respuestas: respuestas
+    });
+    
+    console.log('Calificación automática realizada:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error en calificación automática:', error);
+    throw error;
+  }
+};
+
+// Función para calificar manualmente
+const handleCalificarManual = async (evaluacionId, estudianteId, nota) => {
+  try {
+    const response = await calificacionApi.calificarEvaluacion(
+      evaluacionId, 
+      estudianteId, 
+      nota
+    );
+    
+    console.log('Calificación manual guardada:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error calificando manualmente:', error);
+    throw error;
+  }
 };
 
 export default Evaluaciones;

@@ -290,4 +290,31 @@ router.get("/sin-tutoria/activas", async (req, res) => {
   }
 });
 
+// GET - Preguntas por evaluación (ESTE ENDPOINT FALTA)
+router.get("/evaluacion/:id_evaluacion", async (req, res) => {
+  try {
+    const { id_evaluacion } = req.params;
+    
+    // Verificar que la evaluación existe y está activa
+    const evaluacion = await pool.query(
+      "SELECT * FROM public.evaluaciones WHERE id_evaluacion = $1 AND activo = TRUE",
+      [id_evaluacion]
+    );
+    
+    if (evaluacion.rows.length === 0) {
+      return res.status(404).json({ error: "Evaluación no encontrada" });
+    }
+    
+    const result = await pool.query(
+      "SELECT * FROM public.preguntas WHERE id_evaluacion = $1 AND activo = TRUE ORDER BY numero_preg ASC",
+      [id_evaluacion]
+    );
+    
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error al obtener preguntas por evaluación:", error.message);
+    res.status(500).json({ error: "Error al obtener preguntas" });
+  }
+});
+
 export default router;
